@@ -8,28 +8,37 @@ const practicePositions = [
   { name: 'K+P vs K', fen: '8/8/8/8/8/8/8/KP6 w - - 0 1' }
 ];
 
-const squareEl = (idx) => document.querySelector(`.square[data-square="${idx}"]`);
-const renderBoard = (fen) => {
+const defaultFen = '8/8/8/8/8/8/8/KQ6 w - - 0 1';
+const sqToAlg = (sq) => String.fromCharCode(97 + (sq % 8)) + (Math.floor(sq / 8) + 1);
+
+const fenInput = document.getElementById('fen-input');
+const practiceSelect = document.getElementById('practice-select');
+const progressList = document.getElementById('progress-list');
+const aiEndpoint = document.getElementById('ai-endpoint');
+const aiModel = document.getElementById('ai-model');
+const aiOutput = document.getElementById('ai-output');
+const toggleProgressBtn = document.getElementById('toggle-progress');
+
+function renderBoard(fen) {
   const state = parseFEN(fen);
   const sqElements = document.querySelectorAll('.square');
   for (let i = 0; i < 64; i++) {
     const piece = state.board[i];
-    const sq = sqEl(i);
+    const sq = document.querySelector(`.square[data-square="${i}"]`);
     sq.textContent = piece ? piece : '';
     sq.dataset.square = i;
     sq.className = 'square ' + ((i % 8 + Math.floor(i / 8)) % 2 === 0 ? 'light' : 'dark');
   }
-  // highlight legal moves after fen loaded
   const stateForMoves = { board: state.board, turn: state.turn, castling: state.castling, ep: state.ep, halfmove: state.halfmove, fullmove: state.fullmove };
   const moves = legalMoves(stateForMoves);
   for (const m of moves) {
-    const sqFrom = squareEl(m.from);
-    const sqTo = squareEl(m.to);
+    const sqFrom = document.querySelector(`[data-square="${m.from}"]`);
+    const sqTo = document.querySelector(`[data-square="${m.to}"]`);
     if (sqFrom) sqFrom.classList.add('selected');
     if (sqTo) sqTo.classList.add('selected');
   }
   updateInfo(state);
-};
+}
 
 const updateInfo = (state) => {
   document.getElementById('side-to-move').textContent = state.turn.toUpperCase();
@@ -39,10 +48,8 @@ const updateInfo = (state) => {
   document.getElementById('best-moves').textContent = topMoves.length ? topMoves.map(m => sqToAlg(m.from) + sqToAlg(m.to) + (m.promo || '')).join(', ') : '—';
 };
 
-const sqToAlg = (sq) => String.fromCharCode(97 + (sq % 8)) + (Math.floor(sq / 8) + 1);
-
 const loadFEN = () => {
-  const fen = fenInput.value.trim() || '8/8/8/8/8/8/8/KQ6 w - - 0 1';
+  const fen = fenInput.value.trim() || defaultFen;
   renderBoard(fen);
 };
 
@@ -50,13 +57,19 @@ const loadPractice = () => {
   const val = practiceSelect.value;
   if (!val) return;
   const pos = practicePositions.find(p => p.name === val);
-  if (pos) fenInput.value = pos.fen, loadFEN();
+  if (pos) {
+    fenInput.value = pos.fen;
+    loadFEN();
+  }
 };
 
 const toggleProgress = (fen) => {
   let prog = JSON.parse(localStorage.getItem('chess-endgame-progress') || '[]');
-  if (prog.includes(fen)) prog = prog.filter(f => f !== fen);
-  else prog.push(fen);
+  if (prog.includes(fen)) {
+    prog = prog.filter(f => f !== fen);
+  } else {
+    prog.push(fen);
+  }
   localStorage.setItem('chess-endgame-progress', JSON.stringify(prog));
   renderProgress();
 };
@@ -66,13 +79,12 @@ const renderProgress = () => {
   progressList.innerHTML = prog.map(fen => {
     const pos = practicePositions.find(p => p.fen === fen);
     const name = pos ? pos.name : 'Custom';
-    return `<li${prog.filter(f=>f===fen).length>0 ? ' class="done"' : ''}>${name} ${fen}</li>`;
+    return `<li${prog.filter(f => f === fen).length > 0 ? ' class="done"' : ''}>${name} ${fen}</li>`;
   }).join('');
 };
 
 const initPracticeSelect = () => {
   practiceSelect.innerHTML = practicePositions.map(p => `<option value="${p.name}">${p.name}</option>`).join('');
-  // load practiced from localStorage
   renderProgress();
 };
 
@@ -94,23 +106,21 @@ const aiSuggest = async () => {
   }
 };
 
-// init
+// Event listeners
 fenInput.addEventListener('input', () => {
-  const val = fenInput.value.trim() || '8/8/8/8/8/8/8/KQ6 w - - 0 1';
+  const val = fenInput.value.trim() || defaultFen;
   loadFEN(val);
 });
 document.getElementById('load-fen').addEventListener('click', loadFEN);
 document.getElementById('load-practice').addEventListener('click', loadPractice);
 document.getElementById('find-mate').addEventListener('click', () => {
-  const state = parseFEN(fenInput.value.trim() || '8/8/8/8/8/8/8/KQ6 w - - 0 1');
+  const state = parseFEN(fenInput.value.trim() || defaultFen);
   updateInfo(state);
 });
 document.getElementById('dtm-depth').addEventListener('change', () => {
-  const val = fenInput.value.trim() || '8/8/8/8/8/8/8/KQ6 w - - 0 1';
+  const val = fenInput.value.trim() || defaultFen;
   updateInfo(parseFEN(val));
 });
-document.getElementById('toggle-progress').addEventListener('click', () => toggleProgress(fenInput.value.trim()));
+document.getElementById('toggle-progress').addEventListener('click', toggleProgress);
 initPracticeSelect();
-
-// default render
 loadFEN();
