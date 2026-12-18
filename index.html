@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Chess Endgame Explorer — Asdale Dynamics</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <h1>Chess Endgame Explorer</h1>
+    <p class="credit">by Asdale Dynamics, LLC</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="control-group">
+        <label for="fen-input">Position (FEN)</label>
+        <input type="text" id="fen-input" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1" value="8/8/8/8/8/8/8/KQ6 w - - 0 1">
+        <button id="load-fen">Load Position</button>
+      </div>
+
+      <div class="control-group">
+        <label for="practice-select">Practice Position</label>
+        <select id="practice-select">
+          <option value="">— select —</option>
+        </select>
+        <button id="load-practice">Load Practice</button>
+      </div>
+
+      <div class="control-group">
+        <label for="dtm-depth">DTM Search Depth (plies)</label>
+        <input type="number" id="dtm-depth" min="1" max="8" value="4">
+        <button id="find-mate">Find Mate</button>
+      </div>
+    </section>
+
+    <section class="board-container">
+      <div id="board" class="board" role="grid" aria-label="Chess board"></div>
+      <div id="info" class="info-panel">
+        <div class="info-row"><strong>Side to move:</strong> <span id="side-to-move">–</span></div>
+        <div class="info-row"><strong>Distance to mate:</strong> <span id="dtm-display">–</span></div>
+        <div class="info-row"><strong>Best moves:</strong> <span id="best-moves">–</span></div>
+      </div>
+    </section>
+
+    <section class="progress">
+      <h2>Practice Progress</h2>
+      <ul id="progress-list"></ul>
+    </section>
+
+    <details class="ai-settings">
+      <summary>AI Study Move Suggestions (optional)</summary>
+      <div class="ai-fields">
+        <label>Endpoint URL <input type="text" id="ai-endpoint" placeholder="http://localhost:11434/v1/chat/completions"></label>
+        <label>Model <input type="text" id="ai-model" placeholder="llama3"></label>
+        <button id="ai-suggest">Suggest Study Move</button>
+        <div id="ai-output" class="ai-output"></div>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <p>Copyright (c) 2026 Asdale Dynamics, LLC</p>
+  </footer>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

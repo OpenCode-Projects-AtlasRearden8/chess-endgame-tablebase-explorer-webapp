@@ -1,0 +1,6 @@
+Problem: Chess learners have no offline way to probe fundamental endgame positions, see best moves, and check distance-to-mate numbers without internet access; Maria, a KDP author writing a beginner chess guide, needs to verify "mate in 2" claims for king+queen vs king endgames while traveling on trains where lichess.org won't load.
+Who: beginner-to-intermediate chess learners and self-published chess authors producing KDP endgame guides who study offline.
+Today: they copy positions into lichess.org analysis boards, which requires a network connection, offers no local practice progress, and cannot be embedded in an offline, author-controlled study workflow.
+Alternatives: lichess.org — free cloud analysis with Stockfish, but requires internet and no local progress tracking; chessjs + chessboard.js tutorials — developer libraries for building chess UIs, not a ready-to-use endgame trainer for learners.
+Why this wins: one local-first, no-CDN static web app with a built-in chess engine, interactive FEN position probes, best-move and distance-to-mate displays, curated practice positions, localStorage progress, and optional local-Ollama study-move suggestions — fully offline, tracked locally, built for Dylan Asdale's ASDALE DYNAMICS beginner-friendly tool line.
+VERDICT: BUILD
